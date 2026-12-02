@@ -1,0 +1,46 @@
+name: enterprise-dmz-labsshhh
+hosts:
+  - name: web-server
+    base_box:
+      image: ubuntu-22.04
+      mgmt_user: ubuntu
+    flavor: standard.medium
+  - name: db-server
+    base_box:
+      image: ubuntu-22.04
+      mgmt_user: ubuntu
+    flavor: standard.medium
+routers:
+  - name: edge-router
+    base_box:
+      image: ubuntu-22.04
+      mgmt_user: ubuntu
+    flavor: standard.small
+networks:
+  - name: dmz-net
+    cidr: 10.10.1.0/24
+    accessible_by_user: true
+    hidden: false
+  - name: internal-net
+    cidr: 10.10.2.0/24
+    accessible_by_user: false
+    hidden: false
+net_mappings:
+  - host: web-server
+    network: dmz-net
+    ip: 10.10.1.10
+  - host: db-server
+    network: internal-net
+    ip: 10.10.2.20
+router_mappings:
+  - router: edge-router
+    network: dmz-net
+    ip: 10.10.1.1
+  - router: edge-router
+    network: internal-net
+    ip: 10.10.2.1
+groups:
+  - name: target-servers
+    nodes:
+      - web-server
+      - db-server
